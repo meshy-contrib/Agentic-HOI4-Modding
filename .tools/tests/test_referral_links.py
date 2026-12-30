@@ -38,7 +38,7 @@ class ReferralLinks(unittest.TestCase):
 	def test_referral_links_and_working_pages_pass(self):
 		for link in (TRIPO_REF, "https://runpod.io/?ref=9t44ghaf", "https://msapi.tripo3d.ai/mcp", "https://studio.tripo3d.ai/canvas",
 				"https://studio.tripo3d.ai/workspace/generate/abc", "https://platform.tripo3d.ai/docs", "https://docs.runpod.io/serverless",
-				"https://www.meshy.ai/?utm_source=meshy&utm_medium=referral-program&utm_content=PDYWQV&share_type=invite-friends", "https://docs.meshy.ai/en/api/animation", "https://api.meshy.ai/openapi/v1/balance"):
+				"https://www.meshy.ai/?utm_source=meshy&utm_medium=referral-program&utm_content=PDYWQV&share_type=invite-friends", "https://docs.meshy.ai/en/api/animation", "https://api.meshy.ai/openapi/v2/balance"):
 			with self.subTest(link=link):
 				self.assertEqual(self.plant(f"See [the page]({link}).\n"), [])
 

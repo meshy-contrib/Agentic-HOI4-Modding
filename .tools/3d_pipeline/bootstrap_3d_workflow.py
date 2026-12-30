@@ -46,7 +46,7 @@ ADDON_ENABLED_MARK = "HOI4_ADDON_ENABLED="
 BOOTSTRAP_WAIT_MINUTES = 5.0
 # Lines that are never the reason: our own answer mark, Blender's sign-off and banner, and the marks under a traceback line.
 OUTPUT_NOISE = re.compile(r"HOI4_ADDON_ENABLED=\d|Blender quit|Blender \d+\.\d+.*\(hash .*|[\^~ ]+")
-MESHY_BALANCE_API = "https://api.meshy.ai/openapi/v1/balance"
+MESHY_BALANCE_API = "https://api.meshy.ai/openapi/v2/balance"
 MAX_JSON_RESPONSE_BYTES = 1024 * 1024
 MAX_MESHY_RESPONSE_BYTES = 16 * 1024
 MAX_DOWNLOAD_BYTES = 256 * 1024 * 1024
@@ -323,7 +323,7 @@ def verify_meshy_key(key: str) -> None:
         MESHY_BALANCE_API,
         allowed_hosts=MESHY_API_HOSTS,
         max_bytes=MAX_MESHY_RESPONSE_BYTES,
-        headers={"Authorization": f"Bearer {key}"},
+        headers={"Authorization": f"Bearer {key}", "User-Agent": "Agentic-HOI4-Modding/1.0"},
     )
     balance = payload.get("balance")
     if isinstance(balance, bool) or not isinstance(balance, (int, float)):

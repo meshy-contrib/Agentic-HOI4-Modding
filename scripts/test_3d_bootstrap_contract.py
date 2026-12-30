@@ -6,6 +6,7 @@ import io
 import os
 import tempfile
 import unittest
+import urllib.error
 import zipfile
 from pathlib import Path
 from unittest import mock
@@ -117,11 +118,25 @@ class CredentialBoundaryTests(unittest.TestCase):
         with mock.patch.object(BOOTSTRAP, "fetch_json", return_value={"balance": 1.25}) as fetch:
             BOOTSTRAP.verify_meshy_key("msy_test_value")
         fetch.assert_called_once_with(
-            BOOTSTRAP.MESHY_BALANCE_API,
+            "https://api.meshy.ai/openapi/v2/balance",
             allowed_hosts=BOOTSTRAP.MESHY_API_HOSTS,
             max_bytes=BOOTSTRAP.MAX_MESHY_RESPONSE_BYTES,
-            headers={"Authorization": "Bearer msy_test_value"},
+            headers={"Authorization": "Bearer msy_test_value", "User-Agent": "Agentic-HOI4-Modding/1.0"},
         )
+
+    def test_meshy_verification_rejects_invalid_balances(self) -> None:
+        for payload in ({}, {"balance": None}, {"balance": "1.25"}, {"balance": True}):
+            with self.subTest(payload=payload), mock.patch.object(BOOTSTRAP, "fetch_json", return_value=payload):
+                with self.assertRaisesRegex(BOOTSTRAP.SetupError, "did not return a valid account balance"):
+                    BOOTSTRAP.verify_meshy_key("msy_test_value")
+
+    def test_meshy_verification_rejects_unauthorized_requests(self) -> None:
+        unauthorized = urllib.error.HTTPError(BOOTSTRAP.MESHY_BALANCE_API, 401, "Unauthorized", None, None)
+        with mock.patch.object(BOOTSTRAP.urllib.request, "build_opener") as build_opener:
+            build_opener.return_value.open.side_effect = unauthorized
+            with self.assertRaises(BOOTSTRAP.SetupError) as error:
+                BOOTSTRAP.verify_meshy_key("msy_invalid")
+        self.assertIs(error.exception.__cause__, unauthorized)
 
     def test_dependency_child_environment_never_contains_meshy_key(self) -> None:
         completed = mock.Mock(returncode=0, stdout="ok")
